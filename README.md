@@ -1,17 +1,63 @@
- Otel Rezervasyon Sistemi
+# Otel Rezervasyon ve Konaklama Yönetim Sistemi
 
-Otel oda yönetimi, rezervasyon işlemleri, temizlik takibi ve sistem işlem kayıtlarının tutulduğu veritabanı ve backend projesi.
+Veritabanı Yönetim Sistemleri dersi kapsamında geliştirilen otel rezervasyon, konaklama, ödeme ve personel takip sistemi.
 
- Proje Ekibi
+## Proje Ekibi
 
- 455089 - Oğuzhan Akkuş
- 455085 - Furkan Ağır
- 
- Teknolojiler
- 
- Backend:** Java, Spring Boot
- Veritabanı:** MySQL
+- 455089 - Oğuzhan Akkuş
+- 455085 - Furkan Ağır
 
- Mevcut İçerik
+## Kullanılan Teknolojiler
 
- `sql/01_schema.sql`: Veritabanı tabloları, birincil/yabancı anahtar ilişkileri, JSON log alanları ve indeks yapıları oluşturuldu.
+- **Veritabanı:** MySQL 8 (InnoDB, utf8mb4_turkish_ci)
+- **Backend:** Java, Spring Boot
+- **Frontend:** React, TypeScript
+
+## Klasör Yapısı
+
+```text
+otel-rezervasyon/
+├── database/
+│   ├── 01_schema.sql
+│   ├── 03_triggers.sql
+│   └── tests/
+│       └── 20_trigger_test.sql
+├── backend/        (geliştirme aşamasında)
+├── frontend/       (geliştirme aşamasında)
+└── docs/           (geliştirme aşamasında)
+```
+
+## Veritabanı Tasarımı
+
+Sistemde temel olarak 13 tablo yer almaktadır:
+
+| Tablo | Açıklama |
+| :--- | :--- |
+| `OdaTipi` | Oda tipleri (standart, deluxe, suit), kapasite ve temel fiyat |
+| `Oda` | Oda numarası, kat, tip ve durum (`bos`, `dolu`, `temizlikte`, `bakimda`) |
+| `SezonFiyati` | Oda tipine ve tarih aralığına göre gecelik sezon fiyatları |
+| `Misafir` | Misafir kimlik, iletişim ve doğum tarihi bilgileri |
+| `Personel` | Resepsiyon, kat görevlisi ve yönetici kayıtları |
+| `Kullanici` | Sisteme giriş bilgileri ve rol (`misafir`, `resepsiyon`, `yonetici`) |
+| `Rezervasyon` | Misafir rezervasyonları, tarih aralığı ve durum takibi |
+| `Konaklama` | Check-in / check-out zamanları ve işlemi yapan personel |
+| `EkHizmet` | Kahvaltı, spa, otopark gibi ek hizmet tanımları |
+| `KonaklamaHizmeti` | Konaklama sırasında alınan ek hizmetler |
+| `Odeme` | Konaklamaya ait nakit veya kart ödemeleri |
+| `TemizlikKaydi` | Odaların temizlik geçmişi ve durumu |
+| `IslemLog` | Rezervasyon ve ödeme değişikliklerinin JSON formatında logları |
+
+## Kurulum ve Çalıştırma
+
+Veritabanı şemasını ve tetikleyicileri sırasıyla çalıştırmak için:
+
+```bash
+mysql -u root -p < database/01_schema.sql
+mysql -u root -p < database/03_triggers.sql
+```
+
+Tetikleyici senaryolarını test etmek için:
+
+```bash
+mysql -u root -p < database/tests/20_trigger_test.sql
+```
