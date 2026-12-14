@@ -20,7 +20,10 @@ otel-rezervasyon/
 ├── database/
 │   ├── 01_schema.sql
 │   ├── 03_triggers.sql
+│   ├── 04_views.sql
+│   ├── 05_seed.sql
 │   └── tests/
+│       ├── 10_schema_test.sql
 │       └── 20_trigger_test.sql
 ├── backend/        (geliştirme aşamasında)
 ├── frontend/       (geliştirme aşamasında)
@@ -49,15 +52,18 @@ Sistemde temel olarak 13 tablo yer almaktadır:
 
 ## Kurulum ve Çalıştırma
 
-Veritabanı şemasını ve tetikleyicileri sırasıyla çalıştırmak için:
+Veritabanı şemasını, tetikleyicileri, görünümleri ve örnek verileri sırasıyla yüklemek için:
 
 ```bash
 mysql -u root -p < database/01_schema.sql
 mysql -u root -p < database/03_triggers.sql
+mysql -u root -p < database/04_views.sql
+mysql -u root -p < database/05_seed.sql
 ```
 
-Tetikleyici senaryolarını test etmek için:
+Şema ve tetikleyici testlerini çalıştırmak için:
 
 ```bash
+mysql -u root -p < database/tests/10_schema_test.sql
 mysql -u root -p < database/tests/20_trigger_test.sql
 ```
