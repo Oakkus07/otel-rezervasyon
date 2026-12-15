@@ -19,9 +19,11 @@ Veritabanı Yönetim Sistemleri dersi kapsamında geliştirilen otel rezervasyon
 otel-rezervasyon/
 ├── database/
 │   ├── 01_schema.sql
+│   ├── 02_functions_procedures.sql
 │   ├── 03_triggers.sql
 │   ├── 04_views.sql
 │   ├── 05_seed.sql
+│   ├── reset_db.sh
 │   └── tests/
 │       ├── 10_schema_test.sql
 │       └── 20_trigger_test.sql
@@ -52,13 +54,20 @@ Sistemde temel olarak 13 tablo yer almaktadır:
 
 ## Kurulum ve Çalıştırma
 
-Veritabanı şemasını, tetikleyicileri, görünümleri ve örnek verileri sırasıyla yüklemek için:
+Veritabanı şemasını, fonksiyon ve prosedürleri, tetikleyicileri, görünümleri ve örnek verileri sırasıyla yüklemek için:
 
 ```bash
 mysql -u root -p < database/01_schema.sql
+mysql -u root -p < database/02_functions_procedures.sql
 mysql -u root -p < database/03_triggers.sql
 mysql -u root -p < database/04_views.sql
 mysql -u root -p < database/05_seed.sql
+```
+
+Veya tüm veritabanını tek komutla sıfırlayıp kurmak için:
+
+```bash
+bash database/reset_db.sh
 ```
 
 Şema ve tetikleyici testlerini çalıştırmak için:
