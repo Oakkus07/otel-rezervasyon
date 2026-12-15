@@ -27,7 +27,13 @@ otel-rezervasyon/
 │   └── tests/
 │       ├── 10_schema_test.sql
 │       └── 20_trigger_test.sql
-├── backend/        (geliştirme aşamasında)
+├── backend/
+│   ├── pom.xml
+│   └── src/main/java/com/otel/
+│       ├── config/
+│       ├── security/
+│       ├── exception/
+│       └── dao/
 ├── frontend/       (geliştirme aşamasında)
 └── docs/           (geliştirme aşamasında)
 ```
@@ -51,28 +57,3 @@ Sistemde temel olarak 13 tablo yer almaktadır:
 | `Odeme` | Konaklamaya ait nakit veya kart ödemeleri |
 | `TemizlikKaydi` | Odaların temizlik geçmişi ve durumu |
 | `IslemLog` | Rezervasyon ve ödeme değişikliklerinin JSON formatında logları |
-
-## Kurulum ve Çalıştırma
-
-Veritabanı şemasını, fonksiyon ve prosedürleri, tetikleyicileri, görünümleri ve örnek verileri sırasıyla yüklemek için:
-
-```bash
-mysql -u root -p < database/01_schema.sql
-mysql -u root -p < database/02_functions_procedures.sql
-mysql -u root -p < database/03_triggers.sql
-mysql -u root -p < database/04_views.sql
-mysql -u root -p < database/05_seed.sql
-```
-
-Veya tüm veritabanını tek komutla sıfırlayıp kurmak için:
-
-```bash
-bash database/reset_db.sh
-```
-
-Şema ve tetikleyici testlerini çalıştırmak için:
-
-```bash
-mysql -u root -p < database/tests/10_schema_test.sql
-mysql -u root -p < database/tests/20_trigger_test.sql
-```
