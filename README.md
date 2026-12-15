@@ -26,7 +26,9 @@ otel-rezervasyon/
 │   ├── reset_db.sh
 │   └── tests/
 │       ├── 10_schema_test.sql
-│       └── 20_trigger_test.sql
+│       ├── 20_trigger_test.sql
+│       ├── 30_procedure_view_test.sql
+│       └── 40_checkout_tx_test.sql
 ├── backend/
 │   ├── pom.xml
 │   └── src/main/java/com/otel/
@@ -57,3 +59,12 @@ Sistemde temel olarak 13 tablo yer almaktadır:
 | `Odeme` | Konaklamaya ait nakit veya kart ödemeleri |
 | `TemizlikKaydi` | Odaların temizlik geçmişi ve durumu |
 | `IslemLog` | Rezervasyon ve ödeme değişikliklerinin JSON formatında logları |
+
+## Test Çalıştırma Komutları
+
+```bash
+mysql -u root -p < database/tests/10_schema_test.sql
+mysql -u root -p < database/tests/20_trigger_test.sql
+mysql -u root -p < database/tests/30_procedure_view_test.sql
+mysql -u root -p < database/tests/40_checkout_tx_test.sql
+```
