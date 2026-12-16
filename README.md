@@ -31,11 +31,16 @@ otel-rezervasyon/
 │       └── 40_checkout_tx_test.sql
 ├── backend/
 │   ├── pom.xml
-│   └── src/main/java/com/otel/
-│       ├── config/
-│       ├── security/
-│       ├── exception/
-│       └── dao/
+│   ├── src/main/java/com/otel/
+│   │   ├── config/
+│   │   ├── controller/
+│   │   ├── dao/
+│   │   ├── dto/
+│   │   ├── entity/enums/
+│   │   ├── exception/
+│   │   ├── security/
+│   │   └── service/
+│   └── src/test/java/com/otel/it/
 ├── frontend/       (geliştirme aşamasında)
 └── docs/           (geliştirme aşamasında)
 ```
