@@ -34,13 +34,17 @@ otel-rezervasyon/
 │   ├── src/main/java/com/otel/
 │   │   ├── config/
 │   │   ├── controller/
+│   │   │   └── admin/
 │   │   ├── dao/
 │   │   ├── dto/
 │   │   ├── entity/enums/
 │   │   ├── exception/
 │   │   ├── security/
 │   │   └── service/
-│   └── src/test/java/com/otel/it/
+│   │       └── admin/
+│   └── src/test/java/com/otel/
+│       ├── it/
+│       └── unit/
 ├── frontend/       (geliştirme aşamasında)
 └── docs/           (geliştirme aşamasında)
 ```
