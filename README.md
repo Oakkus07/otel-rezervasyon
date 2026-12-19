@@ -45,7 +45,17 @@ otel-rezervasyon/
 │   └── src/test/java/com/otel/
 │       ├── it/
 │       └── unit/
-├── frontend/       (geliştirme aşamasında)
+├── frontend/
+│   ├── package.json
+│   ├── vite.config.ts
+│   ├── tsconfig.json
+│   ├── index.html
+│   └── src/
+│       ├── index.css
+│       ├── main.tsx
+│       ├── api/
+│       ├── auth/
+│       └── components/
 └── docs/           (geliştirme aşamasında)
 ```
 
