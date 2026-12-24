@@ -1,22 +1,25 @@
 # Otel Rezervasyon ve Konaklama Yönetim Sistemi
 
-Veritabanı Yönetim Sistemleri dersi kapsamında geliştirilen otel rezervasyon, konaklama, ödeme ve personel takip sistemi.
+Veritabanı Yönetim Sistemleri dersi kapsamında geliştirilen otel rezervasyon, konaklama, ödeme, temizlik ve raporlama yönetim sistemi.
 
 ## Proje Ekibi
 
-- 455089 - Oğuzhan Akkuş
-- 455085 - Furkan Ağır
+- 455089 - Oğuzhan Akkuş (`Oakkus07`)
+- 455085 - Furkan Ağır (`furka0909-prog`)
 
 ## Kullanılan Teknolojiler
 
 - **Veritabanı:** MySQL 8 (InnoDB, utf8mb4_turkish_ci)
-- **Backend:** Java, Spring Boot
-- **Frontend:** React, TypeScript
+- **Backend:** Java 21, Spring Boot, JdbcTemplate, JWT, BCrypt, Swagger/OpenAPI
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS
 
 ## Klasör Yapısı
 
 ```text
 otel-rezervasyon/
+├── Makefile
+├── README.md
+├── SPEC.md
 ├── database/
 │   ├── 01_schema.sql
 │   ├── 02_functions_procedures.sql
@@ -31,59 +34,75 @@ otel-rezervasyon/
 │       └── 40_checkout_tx_test.sql
 ├── backend/
 │   ├── pom.xml
-│   ├── src/main/java/com/otel/
-│   │   ├── config/
-│   │   ├── controller/
-│   │   │   └── admin/
-│   │   ├── dao/
-│   │   ├── dto/
-│   │   ├── entity/enums/
-│   │   ├── exception/
-│   │   ├── security/
-│   │   └── service/
-│   │       └── admin/
-│   └── src/test/java/com/otel/
-│       ├── it/
-│       └── unit/
+│   └── src/
+│       ├── main/java/com/otel/
+│       │   ├── config/
+│       │   ├── controller/
+│       │   ├── dao/
+│       │   ├── dto/
+│       │   ├── entity/enums/
+│       │   ├── exception/
+│       │   ├── security/
+│       │   └── service/
+│       ├── main/resources/
+│       └── test/java/com/otel/
+│           ├── it/
+│           └── unit/
 ├── frontend/
 │   ├── package.json
 │   ├── vite.config.ts
 │   ├── tsconfig.json
 │   ├── index.html
 │   └── src/
-│       ├── index.css
-│       ├── main.tsx
 │       ├── api/
 │       ├── auth/
-│       └── components/
-└── docs/           (geliştirme aşamasında)
+│       ├── components/
+│       └── pages/
+│           ├── auth/
+│           ├── misafir/
+│           ├── resepsiyon/
+│           └── yonetici/
+└── docs/
+    ├── ER_DIYAGRAMI.md
+    ├── OZET.md
+    ├── PERFORMANS.md
+    └── otel-api.postman_collection.json
 ```
 
-## Veritabanı Tasarımı
+## Öne Çıkan Özellikler
 
-Sistemde temel olarak 13 tablo yer almaktadır:
+- **13 Tablo (3NF):** `OdaTipi`, `Oda`, `SezonFiyati`, `Misafir`, `Personel`, `Kullanici`, `Rezervasyon`, `Konaklama`, `EkHizmet`, `KonaklamaHizmeti`, `Odeme`, `TemizlikKaydi`, `IslemLog`.
+- **Örnek Veri:** `database/05_seed.sql` ile **24 oda, 55 misafir ve 216 çakışmasız rezervasyon**.
+- **10 Trigger:** Tarih çakışması engeli (`INSERT`/`UPDATE`), check-in'de `dolu` / check-out'ta `temizlikte` geçişleri ve `IslemLog` JSON denetim kayıtları.
+- **Fonksiyon ve Saklı Yordamlar:** `fn_gecelik_fiyat`, `sp_bos_odalar`, `sp_konaklama_tutar`, `sp_aylik_rapor`, `sp_checkin`, `sp_checkout` (`TRANSACTION` + `ROLLBACK`).
+- **4 View:** `v_oda_durum_ozeti`, `v_aktif_konaklamalar`, `v_rezervasyon_detay`, `v_konaklama_odeme_ozet`.
+- **İndeksler:** 6 ek indeks ve `docs/PERFORMANS.md` içinde indeksli/indekssiz `EXPLAIN ANALYZE` karşılaştırması.
 
-| Tablo | Açıklama |
-| :--- | :--- |
-| `OdaTipi` | Oda tipleri (standart, deluxe, suit), kapasite ve temel fiyat |
-| `Oda` | Oda numarası, kat, tip ve durum (`bos`, `dolu`, `temizlikte`, `bakimda`) |
-| `SezonFiyati` | Oda tipine ve tarih aralığına göre gecelik sezon fiyatları |
-| `Misafir` | Misafir kimlik, iletişim ve doğum tarihi bilgileri |
-| `Personel` | Resepsiyon, kat görevlisi ve yönetici kayıtları |
-| `Kullanici` | Sisteme giriş bilgileri ve rol (`misafir`, `resepsiyon`, `yonetici`) |
-| `Rezervasyon` | Misafir rezervasyonları, tarih aralığı ve durum takibi |
-| `Konaklama` | Check-in / check-out zamanları ve işlemi yapan personel |
-| `EkHizmet` | Kahvaltı, spa, otopark gibi ek hizmet tanımları |
-| `KonaklamaHizmeti` | Konaklama sırasında alınan ek hizmetler |
-| `Odeme` | Konaklamaya ait nakit veya kart ödemeleri |
-| `TemizlikKaydi` | Odaların temizlik geçmişi ve durumu |
-| `IslemLog` | Rezervasyon ve ödeme değişikliklerinin JSON formatında logları |
+## Kurulum ve Çalıştırma
 
-## Test Çalıştırma Komutları
+Veritabanını sıfırdan kurmak için:
 
 ```bash
-mysql -u root -p < database/tests/10_schema_test.sql
-mysql -u root -p < database/tests/20_trigger_test.sql
-mysql -u root -p < database/tests/30_procedure_view_test.sql
-mysql -u root -p < database/tests/40_checkout_tx_test.sql
+bash database/reset_db.sh
 ```
+
+SQL testlerini çalıştırmak için:
+
+```bash
+make db-test
+```
+
+Backend ve Frontend'i çalıştırmak için:
+
+```bash
+make be-run
+make fe-install && make fe-dev
+```
+
+## Dokümantasyon
+
+- [Sistem Özellikleri (SPEC.md)](SPEC.md)
+- [Proje Özeti (docs/OZET.md)](docs/OZET.md)
+- [ER Diyagramı ve 3NF (docs/ER_DIYAGRAMI.md)](docs/ER_DIYAGRAMI.md)
+- [Performans ve ROLLBACK Kanıtı (docs/PERFORMANS.md)](docs/PERFORMANS.md)
+- [Postman Koleksiyonu (docs/otel-api.postman_collection.json)](docs/otel-api.postman_collection.json)
