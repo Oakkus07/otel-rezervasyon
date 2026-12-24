@@ -1,0 +1,127 @@
+{
+  "info": {
+    "name": "Otel Rezervasyon API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"kullaniciAdi\":\"yonetici\",\"sifre\":\"123456\"}"
+        }
+      }
+    },
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"kullaniciAdi\":\"yeni.misafir\",\"sifre\":\"123456\",\"ad\":\"Ali\",\"soyad\":\"Veli\",\"kimlikNo\":\"12345678901\",\"telefon\":\"05301112233\",\"eposta\":\"ali.veli@example.com\",\"dogumTarihi\":\"1995-03-10\"}"
+        }
+      }
+    },
+    {
+      "name": "Musaitlik - Bos Odalar",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/musaitlik?giris=2026-12-20&cikis=2026-12-23"
+      }
+    },
+    {
+      "name": "Misafir - Rezervasyon Olustur",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/rezervasyonlar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"odaId\":1,\"girisTarihi\":\"2027-03-10\",\"cikisTarihi\":\"2027-03-13\",\"kisiSayisi\":2}"
+        }
+      }
+    },
+    {
+      "name": "Misafir - Benim Rezervasyonlarim",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/rezervasyonlar/benim"
+      }
+    },
+    {
+      "name": "Resepsiyon - Check-in",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/konaklama/checkin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rezervasyonId\":1}"
+        }
+      }
+    },
+    {
+      "name": "Resepsiyon - Check-out (Gecerli)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/konaklama/1/checkout",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tutar\":4500.00,\"odemeTuru\":\"kart\"}"
+        }
+      }
+    },
+    {
+      "name": "Resepsiyon - Check-out (ROLLBACK Testi)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/konaklama/1/checkout",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tutar\":-100.00,\"odemeTuru\":\"kart\"}"
+        }
+      }
+    },
+    {
+      "name": "Admin - Aylik Rapor",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/admin/rapor?yil=2026&ay=12"
+      }
+    },
+    {
+      "name": "Admin - Islem Loglari",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/admin/loglar?limit=50"
+      }
+    }
+  ]
+}
