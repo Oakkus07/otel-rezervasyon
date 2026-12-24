@@ -6,14 +6,12 @@ INSERT INTO OdaTipi (tip_adi, kapasite, aciklama, temel_fiyat) VALUES
 ('suit', 4, 'Oturma alanli kral dairesi', 4000.00);
 
 INSERT INTO Oda (oda_no, kat, tip_id, durum) VALUES
-('101', 1, 1, 'bos'),
-('102', 1, 1, 'bos'),
-('103', 1, 1, 'temizlikte'),
-('201', 2, 2, 'bos'),
-('202', 2, 2, 'bos'),
-('203', 2, 2, 'bakimda'),
-('301', 3, 3, 'bos'),
-('302', 3, 3, 'bos');
+('101', 1, 1, 'bos'), ('102', 1, 1, 'bos'), ('103', 1, 1, 'bos'), ('104', 1, 1, 'bos'),
+('105', 1, 1, 'temizlikte'), ('106', 1, 1, 'bos'), ('107', 1, 1, 'bos'), ('108', 1, 1, 'bos'),
+('201', 2, 2, 'bos'), ('202', 2, 2, 'bos'), ('203', 2, 2, 'bos'), ('204', 2, 2, 'bos'),
+('205', 2, 2, 'bakimda'), ('206', 2, 2, 'bos'), ('207', 2, 2, 'bos'), ('208', 2, 2, 'bos'),
+('301', 3, 3, 'bos'), ('302', 3, 3, 'bos'), ('303', 3, 3, 'bos'), ('304', 3, 3, 'bos'),
+('305', 3, 3, 'bos'), ('306', 3, 3, 'bos'), ('307', 3, 3, 'bos'), ('308', 3, 3, 'bos');
 
 INSERT INTO SezonFiyati (tip_id, baslangic, bitis, gecelik_fiyat) VALUES
 (1, '2026-06-01', '2026-08-31', 2100.00),
@@ -30,19 +28,6 @@ INSERT INTO Personel (ad, soyad, gorev, ise_giris_tarihi) VALUES
 ('Ayse', 'Celik', 'kat_gorevlisi', '2023-08-01'),
 ('Fatma', 'Sahin', 'kat_gorevlisi', '2024-04-12');
 
-INSERT INTO Misafir (ad, soyad, kimlik_no, telefon, eposta, dogum_tarihi) VALUES
-('Can', 'Ozturk', '10000000001', '05321112233', 'can.ozturk@example.com', '1994-05-14'),
-('Zeynep', 'Aydin', '10000000002', '05332223344', 'zeynep.aydin@example.com', '1996-11-02'),
-('Emre', 'Arslan', '10000000003', '05343334455', 'emre.arslan@example.com', '1990-02-23'),
-('Selin', 'Koc', '10000000004', '05354445566', 'selin.koc@example.com', '1998-07-19'),
-('Burak', 'Yildiz', '10000000005', '05365556677', 'burak.yildiz@example.com', '1988-09-30');
-
-INSERT INTO Kullanici (kullanici_adi, sifre_hash, rol, misafir_id, personel_id) VALUES
-('yonetici', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5G5n5J5t5y5Q5q5q5q5q5q5q5q5q', 'yonetici', NULL, 1),
-('resepsiyon1', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5G5n5J5t5y5Q5q5q5q5q5q5q5q5q', 'resepsiyon', NULL, 2),
-('can.ozturk', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5G5n5J5t5y5Q5q5q5q5q5q5q5q5q', 'misafir', 1, NULL),
-('zeynep.aydin', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5G5n5J5t5y5Q5q5q5q5q5q5q5q5q', 'misafir', 2, NULL);
-
 INSERT INTO EkHizmet (hizmet_adi, birim_fiyat) VALUES
 ('Acik Bufe Kahvalti', 350.00),
 ('Spa ve Sauna', 750.00),
@@ -50,26 +35,79 @@ INSERT INTO EkHizmet (hizmet_adi, birim_fiyat) VALUES
 ('Oda Servisi', 450.00),
 ('Havalimani Transferi', 1200.00);
 
-INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum) VALUES
-(1, 1, '2026-12-10', '2026-12-13', 2, 'tamamlandi'),
-(2, 4, '2026-12-14', '2026-12-17', 2, 'onayli'),
-(3, 7, '2026-12-20', '2026-12-24', 3, 'onayli'),
-(4, 2, '2026-12-22', '2026-12-25', 1, 'beklemede'),
-(5, 5, '2026-12-26', '2026-12-29', 2, 'iptal');
+DELIMITER $$
+CREATE PROCEDURE sp_seed_yukle()
+BEGIN
+    DECLARE i INT DEFAULT 1;
+    DECLARE r INT DEFAULT 0;
+    DECLARE o INT DEFAULT 1;
+    DECLARE v_misafir_id INT;
+    DECLARE v_giris DATE;
+    DECLARE v_cikis DATE;
+    DECLARE v_durum VARCHAR(20);
+    DECLARE v_rez_id INT;
+    DECLARE v_kon_id INT;
 
-INSERT INTO Konaklama (rezervasyon_id, gercek_giris, gercek_cikis, personel_id) VALUES
-(1, '2026-12-10 14:15:00', '2026-12-13 11:30:00', 2),
-(2, '2026-12-14 15:00:00', NULL, 3);
+    WHILE i <= 55 DO
+        INSERT INTO Misafir (ad, soyad, kimlik_no, telefon, eposta, dogum_tarihi)
+        VALUES (
+            CONCAT('Misafir', i),
+            CONCAT('Soyad', i),
+            CONCAT('10000000', LPAD(i, 3, '0')),
+            CONCAT('0532', LPAD(1000000 + i, 7, '0')),
+            CONCAT('misafir', i, '@example.com'),
+            DATE_ADD('1975-01-01', INTERVAL (i * 180) DAY)
+        );
+        SET i = i + 1;
+    END WHILE;
 
-INSERT INTO KonaklamaHizmeti (konaklama_id, hizmet_id, adet) VALUES
-(1, 1, 3),
-(1, 3, 3),
-(2, 2, 1);
+    INSERT INTO Kullanici (kullanici_adi, sifre_hash, rol, misafir_id, personel_id) VALUES
+    ('yonetici', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5G5n5J5t5y5Q5q5q5q5q5q5q5q5q', 'yonetici', NULL, 1),
+    ('resepsiyon1', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5G5n5J5t5y5Q5q5q5q5q5q5q5q5q', 'resepsiyon', NULL, 2),
+    ('misafir1', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5G5n5J5t5y5Q5q5q5q5q5q5q5q5q', 'misafir', 1, NULL),
+    ('misafir2', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5G5n5J5t5y5Q5q5q5q5q5q5q5q5q', 'misafir', 2, NULL);
 
-INSERT INTO Odeme (konaklama_id, tutar, odeme_turu) VALUES
-(1, 6150.00, 'kart'),
-(2, 2000.00, 'nakit');
+    WHILE o <= 24 DO
+        SET r = 0;
+        WHILE r < 9 DO
+            SET v_misafir_id = ((o * 9 + r) % 55) + 1;
+            SET v_giris = DATE_ADD('2026-01-05', INTERVAL (r * 35) DAY);
+            SET v_cikis = DATE_ADD(v_giris, INTERVAL (2 + (r % 4)) DAY);
+            IF r < 6 THEN
+                SET v_durum = 'tamamlandi';
+            ELSEIF r = 6 THEN
+                SET v_durum = 'iptal';
+            ELSEIF r = 7 THEN
+                SET v_durum = 'onayli';
+            ELSE
+                SET v_durum = 'beklemede';
+            END IF;
 
-INSERT INTO TemizlikKaydi (oda_id, personel_id, durum) VALUES
-(3, 4, 'devam_ediyor'),
-(1, 5, 'tamamlandi');
+            INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum)
+            VALUES (v_misafir_id, o, v_giris, v_cikis, 1 + ((o + r) % 2), v_durum);
+
+            SET v_rez_id = LAST_INSERT_ID();
+
+            IF v_durum = 'tamamlandi' AND o <= 10 THEN
+                INSERT INTO Konaklama (rezervasyon_id, gercek_giris, gercek_cikis, personel_id)
+                VALUES (v_rez_id, CONCAT(v_giris, ' 14:00:00'), CONCAT(v_cikis, ' 11:00:00'), 2 + (o % 2));
+                SET v_kon_id = LAST_INSERT_ID();
+                INSERT INTO KonaklamaHizmeti (konaklama_id, hizmet_id, adet)
+                VALUES (v_kon_id, 1 + (r % 5), 1 + (r % 2));
+                INSERT INTO Odeme (konaklama_id, tutar, odeme_turu)
+                VALUES (v_kon_id, 3000.00 + (o * 250.00), IF(r % 2 = 0, 'kart', 'nakit'));
+            END IF;
+
+            SET r = r + 1;
+        END WHILE;
+
+        INSERT INTO TemizlikKaydi (oda_id, personel_id, durum)
+        VALUES (o, 4 + (o % 2), IF(o = 5, 'devam_ediyor', 'tamamlandi'));
+
+        SET o = o + 1;
+    END WHILE;
+END$$
+DELIMITER ;
+
+CALL sp_seed_yukle();
+DROP PROCEDURE sp_seed_yukle;
