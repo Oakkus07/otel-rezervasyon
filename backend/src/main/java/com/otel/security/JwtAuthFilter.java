@@ -32,7 +32,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             String token = header.substring(7);
             try {
                 AppPrincipal principal = jwtService.parseToken(token);
-                String roleName = "ROLE_" + principal.rol().toUpperCase();
+                String roleName = "ROLE_" + principal.rol().toUpperCase(java.util.Locale.ROOT);
                 var auth = new UsernamePasswordAuthenticationToken(
                         principal,
                         null,
