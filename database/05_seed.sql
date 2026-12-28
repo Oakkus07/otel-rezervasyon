@@ -120,12 +120,17 @@ BEGIN
                     VALUES (v_kon_id, (v_oda % 6) + 1, 1 + (v_donem % 2), CONCAT(v_giris, ' 19:00:00'));
                 END IF;
 
-                SET v_toplam = 0.00;
-                BEGIN
-                    DECLARE v_od DECIMAL(10,2) DEFAULT 0.00;
-                    DECLARE v_hz DECIMAL(10,2) DEFAULT 0.00;
-                    CALL sp_konaklama_tutar(v_kon_id, v_od, v_hz, v_toplam);
-                END;
+                SET v_toplam = DATEDIFF(v_cikis, v_giris) * (
+                    SELECT temel_fiyat
+                    FROM OdaTipi ot
+                    JOIN Oda o ON o.tip_id = ot.tip_id
+                    WHERE o.oda_id = v_oda
+                ) + IFNULL((
+                    SELECT SUM(kh.adet * eh.birim_fiyat)
+                    FROM KonaklamaHizmeti kh
+                    JOIN EkHizmet eh ON eh.hizmet_id = kh.hizmet_id
+                    WHERE kh.konaklama_id = v_kon_id
+                ), 0.00);
 
                 INSERT INTO Odeme (konaklama_id, tutar, odeme_turu, tarih)
                 VALUES (
