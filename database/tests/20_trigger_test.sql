@@ -1,51 +1,33 @@
 USE otel_db;
 
 INSERT INTO OdaTipi (tip_adi, kapasite, aciklama, temel_fiyat)
-VALUES ('standart', 2, 'Test oda tipi', 1000.00);
-SET @tip = LAST_INSERT_ID();
+VALUES ('TestTipi', 2, 'Trigger test oda tipi', 1000.00);
 
-INSERT INTO Oda (oda_no, kat, tip_id) VALUES ('101', 1, @tip);
-SET @oda = LAST_INSERT_ID();
+SET @v_test_tip_id = LAST_INSERT_ID();
+
+INSERT INTO Oda (oda_no, kat, tip_id, durum)
+VALUES ('T99', 9, @v_test_tip_id, 'bos');
+
+SET @v_test_oda_id = LAST_INSERT_ID();
 
 INSERT INTO Misafir (ad, soyad, kimlik_no, telefon, eposta, dogum_tarihi)
-VALUES ('Test', 'Misafir', 'TEST-0001', '5550000000', 'test@example.com', '2000-01-01');
-SET @misafir = LAST_INSERT_ID();
+VALUES ('Trigger', 'Test', '99999999998', '05009999998', 'trigger_test@otel.com', '1995-01-01');
 
-INSERT INTO Personel (ad, soyad, gorev, ise_giris_tarihi)
-VALUES ('Test', 'Resepsiyon', 'resepsiyon', '2024-01-01');
-SET @personel = LAST_INSERT_ID();
+SET @v_test_misafir_id = LAST_INSERT_ID();
 
 INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum)
-VALUES (@misafir, @oda, '2027-01-10', '2027-01-15', 2, 'onayli');
-SET @rez1 = LAST_INSERT_ID();
+VALUES (@v_test_misafir_id, @v_test_oda_id, '2028-05-10', '2028-05-15', 2, 'onayli');
+
+SET @v_test_rez_id = LAST_INSERT_ID();
 
 INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum)
-VALUES (@misafir, @oda, '2027-01-12', '2027-01-17', 2, 'onayli');
+VALUES (@v_test_misafir_id, @v_test_oda_id, '2028-05-12', '2028-05-18', 2, 'beklemede');
 
-INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum)
-VALUES (@misafir, @oda, '2027-01-08', '2027-01-20', 2, 'onayli');
-
-INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum)
-VALUES (@misafir, @oda, '2027-01-15', '2027-01-18', 2, 'onayli');
-SET @rez3 = LAST_INSERT_ID();
-
-INSERT INTO Konaklama (rezervasyon_id, gercek_giris, personel_id)
-VALUES (@rez1, NOW(), @personel);
-SET @kon1 = LAST_INSERT_ID();
-
-SELECT oda_no, durum FROM Oda WHERE oda_id = @oda;
-
-UPDATE Konaklama SET gercek_cikis = NOW() WHERE konaklama_id = @kon1;
-
-SELECT oda_no, durum FROM Oda WHERE oda_id = @oda;
-
-UPDATE Rezervasyon SET durum = 'iptal' WHERE rezervasyon_id = @rez3;
-
-INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum)
-VALUES (@misafir, @oda, '2027-01-16', '2027-01-19', 2, 'onayli');
-
-INSERT INTO Odeme (konaklama_id, tutar, odeme_turu) VALUES (@kon1, 5000.00, 'kart');
-
-SELECT log_id, tablo_adi, islem_turu, kayit_id, eski_deger, yeni_deger, islem_zamani
+SELECT log_id, tablo_adi, islem_turu, kayit_id, yeni_deger
 FROM IslemLog
-ORDER BY log_id;
+WHERE tablo_adi = 'Rezervasyon' AND kayit_id = @v_test_rez_id;
+
+DELETE FROM Rezervasyon WHERE rezervasyon_id = @v_test_rez_id;
+DELETE FROM Misafir WHERE misafir_id = @v_test_misafir_id;
+DELETE FROM Oda WHERE oda_id = @v_test_oda_id;
+DELETE FROM OdaTipi WHERE tip_id = @v_test_tip_id;
